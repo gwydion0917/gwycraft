@@ -3,11 +3,8 @@
   "category": "blocks",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": {
-    "item": "gwycraft:light_blue_dyed_sandstone"
-  },
+  "ingredient": "gwycraft:light_blue_dyed_sandstone",
   "result": {
-    "count": 1,
     "id": "gwycraft:light_blue_dyed_smooth_sandstone"
   }
 }

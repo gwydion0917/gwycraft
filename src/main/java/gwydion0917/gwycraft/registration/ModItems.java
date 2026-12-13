@@ -4,7 +4,6 @@ import gwydion0917.gwycraft.Gwycraft;
 import gwydion0917.gwycraft.enums.EnumGemType;
 import gwydion0917.gwycraft.items.*;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -12,7 +11,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.*;
 
 /**
- * All item registrations for GwyCraft 1.20.1.
+ * All item registrations for GwyCraft (Minecraft 26.1.2).
  * Block items are registered here with the same name as their block.
  * Standalone items (gems, dyed clay/mud/sticks, tools) are also here.
  * Tab assignment is handled by buildCreativeTab() via BuildCreativeModeTabContentsEvent
@@ -20,14 +19,11 @@ import java.util.*;
  */
 public class ModItems {
 
-    public static final DeferredRegister<Item> ITEMS =
-            DeferredRegister.create(Registries.ITEM, Gwycraft.MOD_ID);
+    public static final DeferredRegister.Items ITEMS =
+            DeferredRegister.createItems(Gwycraft.MOD_ID);
 
-    // ── Common properties ────────────────────────────────────────────────────
-
-    private static Item.Properties blockItemProps() {
-        return new Item.Properties();
-    }
+    // 1.21.2+: Item.Properties must carry the item id, so items are registered through
+    // DeferredRegister.Items helpers which call setId() on a fresh Properties per item.
 
     // ── Block item helpers ───────────────────────────────────────────────────
 
@@ -36,8 +32,7 @@ public class ModItems {
             Map<K, DeferredHolder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block>> family) {
         for (Map.Entry<K, DeferredHolder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block>> e : family.entrySet()) {
             DeferredHolder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block> ro = e.getValue();
-            ITEMS.register(ro.getId().getPath(),
-                    () -> new BlockItem(ro.get(), blockItemProps()));
+            ITEMS.registerSimpleBlockItem(ro.getId().getPath(), ro);
         }
     }
 
@@ -53,9 +48,9 @@ public class ModItems {
             String name = "torch_" + c.getName();
             // Vanilla item that places the standing block on top faces and the wall
             // variant on side faces - same behaviour vanilla torches use.
-            DeferredHolder<Item, Item> item = ITEMS.register(name, () ->
-                    new StandingAndWallBlockItem(floorRO.get(), wallRO.get(),
-                            blockItemProps(), Direction.DOWN));
+            DeferredHolder<Item, Item> item = ITEMS.<Item>registerItem(name, p ->
+                    new StandingAndWallBlockItem(floorRO.get(), wallRO.get(), Direction.DOWN, p),
+                    () -> new Item.Properties().useBlockDescriptionPrefix());
             ((EnumMap<DyeColor, DeferredHolder<Item, Item>>) TORCH_ITEMS).put(c, item);
         }
     }
@@ -78,38 +73,32 @@ public class ModItems {
         for (EnumGemType gem : EnumGemType.values()) {
             String name = "gem_" + gem.getName();
             ((EnumMap<EnumGemType, DeferredHolder<Item, Item>>) GEM).put(gem,
-                    ITEMS.register(name, () -> new Item(new Item.Properties())));
+                    ITEMS.registerSimpleItem(name));
         }
         for (DyeColor c : DyeColor.values()) {
             final String col = c.getName();
-            Item.Properties p = new Item.Properties();
             ((EnumMap<DyeColor, DeferredHolder<Item, Item>>) CLAY_BALL).put(c,
-                    ITEMS.register(col + "_clay_ball",  () -> new Item(p)));
+                    ITEMS.registerSimpleItem(col + "_clay_ball"));
             ((EnumMap<DyeColor, DeferredHolder<Item, Item>>) CLAY_BRICK).put(c,
-                    ITEMS.register(col + "_clay_brick", () -> new Item(p)));
+                    ITEMS.registerSimpleItem(col + "_clay_brick"));
             ((EnumMap<DyeColor, DeferredHolder<Item, Item>>) MUD_BALL).put(c,
-                    ITEMS.register(col + "_mud_ball",   () -> new Item(p)));
+                    ITEMS.registerSimpleItem(col + "_mud_ball"));
             ((EnumMap<DyeColor, DeferredHolder<Item, Item>>) MUD_BRICK).put(c,
-                    ITEMS.register(col + "_mud_brick",  () -> new Item(p)));
+                    ITEMS.registerSimpleItem(col + "_mud_brick"));
             ((EnumMap<DyeColor, DeferredHolder<Item, Item>>) DYED_STICK).put(c,
-                    ITEMS.register(col + "_dyed_stick", () -> new Item(p)));
+                    ITEMS.registerSimpleItem(col + "_dyed_stick"));
         }
     }
 
     // ── Tools ────────────────────────────────────────────────────────────────
 
-    public static final DeferredHolder<Item, Item> GEM_SHEARS  = ITEMS.register("gem_shears",
-            () -> new ItemGemShears(new Item.Properties().durability(500)));
-    public static final DeferredHolder<Item, Item> GEM_HATCHET = ITEMS.register("gem_hatchet",
-            () -> new ItemGemHatchet(new Item.Properties()));
-    public static final DeferredHolder<Item, Item> GEM_HOE     = ITEMS.register("gem_hoe",
-            () -> new ItemGemHoe(new Item.Properties()));
-    public static final DeferredHolder<Item, Item> GEM_PICKAXE = ITEMS.register("gem_pickaxe",
-            () -> new ItemGemPickaxe(new Item.Properties()));
-    public static final DeferredHolder<Item, Item> GEM_SHOVEL  = ITEMS.register("gem_shovel",
-            () -> new ItemGemShovel(new Item.Properties()));
-    public static final DeferredHolder<Item, Item> GEM_SWORD   = ITEMS.register("gem_sword",
-            () -> new ItemGemSword(new Item.Properties()));
+    public static final DeferredHolder<Item, Item> GEM_SHEARS  = ITEMS.<Item>registerItem("gem_shears",
+            ItemGemShears::new, () -> new Item.Properties().durability(500));
+    public static final DeferredHolder<Item, Item> GEM_HATCHET = ITEMS.<Item>registerItem("gem_hatchet", ItemGemHatchet::new);
+    public static final DeferredHolder<Item, Item> GEM_HOE     = ITEMS.<Item>registerItem("gem_hoe", ItemGemHoe::new);
+    public static final DeferredHolder<Item, Item> GEM_PICKAXE = ITEMS.<Item>registerItem("gem_pickaxe", ItemGemPickaxe::new);
+    public static final DeferredHolder<Item, Item> GEM_SHOVEL  = ITEMS.<Item>registerItem("gem_shovel", ItemGemShovel::new);
+    public static final DeferredHolder<Item, Item> GEM_SWORD   = ITEMS.<Item>registerItem("gem_sword", ItemGemSword::new);
 
     // ── Register block items for all families ────────────────────────────────
     // Wall-torch blocks are NOT given block items (handled by GwyTorchItem above).

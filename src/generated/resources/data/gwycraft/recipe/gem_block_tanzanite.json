@@ -2,16 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "X": {
-      "item": "gwycraft:gem_tanzanite"
-    }
+    "X": "gwycraft:gem_tanzanite"
   },
   "pattern": [
     "XX",
     "XX"
   ],
   "result": {
-    "count": 1,
     "id": "gwycraft:compressed_gem_tanzanite"
   }
 }

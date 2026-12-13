@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "minecraft:blue_wool"
-    },
-    {
-      "item": "minecraft:blue_wool"
-    },
-    {
-      "item": "minecraft:blue_wool"
-    },
-    {
-      "item": "minecraft:blue_wool"
-    },
-    {
-      "item": "minecraft:blue_wool"
-    },
-    {
-      "item": "minecraft:blue_wool"
-    },
-    {
-      "item": "minecraft:blue_wool"
-    },
-    {
-      "item": "minecraft:blue_wool"
-    }
+    "minecraft:glowstone",
+    "minecraft:blue_wool",
+    "minecraft:blue_wool",
+    "minecraft:blue_wool",
+    "minecraft:blue_wool",
+    "minecraft:blue_wool",
+    "minecraft:blue_wool",
+    "minecraft:blue_wool",
+    "minecraft:blue_wool"
   ],
   "result": {
     "count": 8,

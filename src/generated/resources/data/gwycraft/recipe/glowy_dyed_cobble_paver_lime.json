@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "X": {
-      "item": "gwycraft:lime_glowy_dyed_cobblestone"
-    }
+    "X": "gwycraft:lime_glowy_dyed_cobblestone"
   },
   "pattern": [
     "XX"

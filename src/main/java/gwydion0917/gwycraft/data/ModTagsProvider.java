@@ -6,18 +6,20 @@ import gwydion0917.gwycraft.registration.ModBlocks;
 import gwydion0917.gwycraft.registration.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
 
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Tag providers for GwyCraft 1.20.1.
+ * Tag providers for GwyCraft (Minecraft 26.1.2).
+ * 1.21.4+: ExistingFileHelper is gone; block->item tag copying uses
+ * NeoForge's BlockTagCopyingItemTagProvider.
+ * Earlier notes (1.20.1):
  * Key changes from 1.16.5:
  * - Constructors take PackOutput + CompletableFuture<HolderLookup.Provider>
  * - addTags() → addTags(HolderLookup.Provider)
@@ -31,9 +33,8 @@ public class ModTagsProvider {
     public static class GwycraftBlockTags extends BlockTagsProvider {
 
         public GwycraftBlockTags(PackOutput output,
-                                  CompletableFuture<HolderLookup.Provider> lookupProvider,
-                                  ExistingFileHelper efh) {
-            super(output, lookupProvider, Gwycraft.MOD_ID, efh);
+                                  CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider, Gwycraft.MOD_ID);
         }
 
         @Override
@@ -198,13 +199,12 @@ public class ModTagsProvider {
 
     // ── Item tags ─────────────────────────────────────────────────────────────
 
-    public static class GwycraftItemTags extends ItemTagsProvider {
+    public static class GwycraftItemTags extends BlockTagCopyingItemTagProvider {
 
         public GwycraftItemTags(PackOutput output,
                                  CompletableFuture<HolderLookup.Provider> lookupProvider,
-                                 CompletableFuture<TagLookup<Block>> blockTags,
-                                 ExistingFileHelper efh) {
-            super(output, lookupProvider, blockTags, Gwycraft.MOD_ID, efh);
+                                 CompletableFuture<TagLookup<Block>> blockTags) {
+            super(output, lookupProvider, blockTags, Gwycraft.MOD_ID);
         }
 
         @Override

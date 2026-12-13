@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:lime_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:lime_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:lime_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:lime_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:lime_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:lime_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:lime_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:lime_dyed_leaf"
-    }
+    "minecraft:glowstone",
+    "gwycraft:lime_dyed_leaf",
+    "gwycraft:lime_dyed_leaf",
+    "gwycraft:lime_dyed_leaf",
+    "gwycraft:lime_dyed_leaf",
+    "gwycraft:lime_dyed_leaf",
+    "gwycraft:lime_dyed_leaf",
+    "gwycraft:lime_dyed_leaf",
+    "gwycraft:lime_dyed_leaf"
   ],
   "result": {
     "count": 8,

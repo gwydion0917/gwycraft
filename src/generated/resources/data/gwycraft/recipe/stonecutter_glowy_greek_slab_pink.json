@@ -1,8 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "gwycraft:pink_glowy_dyed_stone"
-  },
+  "ingredient": "gwycraft:pink_glowy_dyed_stone",
   "result": {
     "count": 2,
     "id": "gwycraft:pink_glowy_greek_slab"

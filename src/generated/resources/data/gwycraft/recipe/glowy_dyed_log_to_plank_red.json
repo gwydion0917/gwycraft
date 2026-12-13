@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "gwycraft:red_glowy_dyed_log"
-    }
+    "gwycraft:red_glowy_dyed_log"
   ],
   "result": {
     "count": 4,

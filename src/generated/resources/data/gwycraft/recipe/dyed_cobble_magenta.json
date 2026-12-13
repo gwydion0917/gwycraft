@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:magenta_dye"
-    },
-    {
-      "tag": "c:cobblestones"
-    },
-    {
-      "tag": "c:cobblestones"
-    },
-    {
-      "tag": "c:cobblestones"
-    },
-    {
-      "tag": "c:cobblestones"
-    },
-    {
-      "tag": "c:cobblestones"
-    },
-    {
-      "tag": "c:cobblestones"
-    },
-    {
-      "tag": "c:cobblestones"
-    },
-    {
-      "tag": "c:cobblestones"
-    }
+    "minecraft:magenta_dye",
+    "#c:cobblestones",
+    "#c:cobblestones",
+    "#c:cobblestones",
+    "#c:cobblestones",
+    "#c:cobblestones",
+    "#c:cobblestones",
+    "#c:cobblestones",
+    "#c:cobblestones"
   ],
   "result": {
     "count": 8,

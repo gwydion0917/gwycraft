@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "gwycraft:compressed_gem_citrine"
-    }
+    "gwycraft:compressed_gem_citrine"
   ],
   "result": {
     "count": 4,

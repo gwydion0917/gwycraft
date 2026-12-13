@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:light_gray_dyed_chiseled_sandstone"
-    },
-    {
-      "item": "gwycraft:light_gray_dyed_chiseled_sandstone"
-    },
-    {
-      "item": "gwycraft:light_gray_dyed_chiseled_sandstone"
-    },
-    {
-      "item": "gwycraft:light_gray_dyed_chiseled_sandstone"
-    },
-    {
-      "item": "gwycraft:light_gray_dyed_chiseled_sandstone"
-    },
-    {
-      "item": "gwycraft:light_gray_dyed_chiseled_sandstone"
-    },
-    {
-      "item": "gwycraft:light_gray_dyed_chiseled_sandstone"
-    },
-    {
-      "item": "gwycraft:light_gray_dyed_chiseled_sandstone"
-    }
+    "minecraft:glowstone",
+    "gwycraft:light_gray_dyed_chiseled_sandstone",
+    "gwycraft:light_gray_dyed_chiseled_sandstone",
+    "gwycraft:light_gray_dyed_chiseled_sandstone",
+    "gwycraft:light_gray_dyed_chiseled_sandstone",
+    "gwycraft:light_gray_dyed_chiseled_sandstone",
+    "gwycraft:light_gray_dyed_chiseled_sandstone",
+    "gwycraft:light_gray_dyed_chiseled_sandstone",
+    "gwycraft:light_gray_dyed_chiseled_sandstone"
   ],
   "result": {
     "count": 8,

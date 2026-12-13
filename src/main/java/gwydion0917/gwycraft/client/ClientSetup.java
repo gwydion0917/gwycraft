@@ -2,6 +2,7 @@ package gwydion0917.gwycraft.client;
 
 import gwydion0917.gwycraft.blocks.ITintedGwyBlock;
 import gwydion0917.gwycraft.registration.ModBlocks;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
@@ -16,9 +17,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Client-only setup — registers the config screen and block/item color handlers
- * for tinted blocks. Render layers are declared via "render_type" in the block
- * model JSONs (the modern replacement for ItemBlockRenderTypes.setRenderLayer).
+ * Client-only setup — registers the config screen and block tint sources for
+ * tinted blocks. Render layers are derived automatically from texture transparency
+ * (26.1+), and item tints live in the client item JSONs.
  */
 public class ClientSetup {
 
@@ -27,7 +28,8 @@ public class ClientSetup {
         // NeoForge's built-in ConfigurationScreen auto-generates a config UI from ModConfigSpec
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(ClientSetup::registerBlockColors);
-        modBus.addListener(ClientSetup::registerItemColors);
+        // Item tints are declared per item in assets/gwycraft/items/*.json
+        // (minecraft:constant tint source) since 1.21.4 - no Java item color handler.
     }
 
     // ── Tinted block color handlers ──────────────────────────────────────────
@@ -52,14 +54,13 @@ public class ClientSetup {
         return 0xFF000000 | c.getTextureDiffuseColor();
     }
 
-    public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+    /** Tint source for tintindex 0: the block's own dye color. */
+    private static final BlockTintSource DYE_TINT = state ->
+            state.getBlock() instanceof ITintedGwyBlock t ? tintColor(t.getDyeColor()) : -1;
+
+    public static void registerBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(
-                (state, level, pos, tintIndex) -> {
-                    if (state.getBlock() instanceof ITintedGwyBlock t) {
-                        return tintColor(t.getDyeColor());
-                    }
-                    return -1;
-                },
+                List.of(DYE_TINT),
                 allTintedBlocks(
                         ModBlocks.PLAIN_GREEK_BOTTOM,
                         ModBlocks.PLAIN_GREEK_PILLAR,
@@ -111,62 +112,5 @@ public class ClientSetup {
                         ModBlocks.GLOWY_FANCY_SLAB
                 )
         );
-    }
-
-    public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        for (DyeColor c : DyeColor.values()) {
-            int color = tintColor(c);
-            event.register(
-                    (stack, tintIndex) -> color,
-                    ModBlocks.PLAIN_GREEK_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.PLAIN_GREEK_PILLAR.get(c).get().asItem(),
-                    ModBlocks.PLAIN_GREEK_TOP.get(c).get().asItem(),
-                    ModBlocks.PLAIN_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.PLAIN_PILLAR.get(c).get().asItem(),
-                    ModBlocks.PLAIN_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.PLAIN_WIDE_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.PLAIN_WIDE_PILLAR.get(c).get().asItem(),
-                    ModBlocks.PLAIN_WIDE_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.GREEK_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GREEK_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.GREEK_WIDE_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GREEK_WIDE_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.GREEK2_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GREEK2_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.PLAIN_SLAB.get(c).get().asItem(),
-                    ModBlocks.GREEK_SLAB.get(c).get().asItem(),
-                    ModBlocks.FANCY_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.FANCY_TOP.get(c).get().asItem(),
-                    ModBlocks.FANCY_GREEK_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.FANCY_GREEK_TOP.get(c).get().asItem(),
-                    ModBlocks.FANCY_WIDE_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.FANCY_WIDE_TOP.get(c).get().asItem(),
-                    ModBlocks.FANCY_SLAB.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_GREEK_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_GREEK_PILLAR.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_GREEK_TOP.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_PILLAR.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_WIDE_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_WIDE_PILLAR.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_WIDE_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.GLOWY_GREEK_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GLOWY_GREEK_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.GLOWY_GREEK_WIDE_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GLOWY_GREEK_WIDE_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.GLOWY_GREEK2_PILLAR_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GLOWY_GREEK2_PILLAR_TOP.get(c).get().asItem(),
-                    ModBlocks.GLOWY_PLAIN_SLAB.get(c).get().asItem(),
-                    ModBlocks.GLOWY_GREEK_SLAB.get(c).get().asItem(),
-                    ModBlocks.GLOWY_FANCY_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GLOWY_FANCY_TOP.get(c).get().asItem(),
-                    ModBlocks.GLOWY_FANCY_GREEK_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GLOWY_FANCY_GREEK_TOP.get(c).get().asItem(),
-                    ModBlocks.GLOWY_FANCY_WIDE_BOTTOM.get(c).get().asItem(),
-                    ModBlocks.GLOWY_FANCY_WIDE_TOP.get(c).get().asItem(),
-                    ModBlocks.GLOWY_FANCY_SLAB.get(c).get().asItem()
-            );
-        }
     }
 }

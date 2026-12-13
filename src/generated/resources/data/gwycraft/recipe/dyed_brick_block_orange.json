@@ -2,16 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "X": {
-      "item": "gwycraft:orange_clay_brick"
-    }
+    "X": "gwycraft:orange_clay_brick"
   },
   "pattern": [
     "XX",
     "XX"
   ],
   "result": {
-    "count": 1,
     "id": "gwycraft:orange_dyed_brick"
   }
 }

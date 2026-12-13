@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:blue_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:blue_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:blue_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:blue_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:blue_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:blue_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:blue_dyed_leaf"
-    },
-    {
-      "item": "gwycraft:blue_dyed_leaf"
-    }
+    "minecraft:glowstone",
+    "gwycraft:blue_dyed_leaf",
+    "gwycraft:blue_dyed_leaf",
+    "gwycraft:blue_dyed_leaf",
+    "gwycraft:blue_dyed_leaf",
+    "gwycraft:blue_dyed_leaf",
+    "gwycraft:blue_dyed_leaf",
+    "gwycraft:blue_dyed_leaf",
+    "gwycraft:blue_dyed_leaf"
   ],
   "result": {
     "count": 8,

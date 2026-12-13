@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": {
-      "item": "gwycraft:yellow_dyed_stick"
-    },
-    "X": {
-      "tag": "minecraft:coals"
-    }
+    "#": "gwycraft:yellow_dyed_stick",
+    "X": "#minecraft:coals"
   },
   "pattern": [
     "X",

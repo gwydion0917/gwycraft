@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "X": {
-      "item": "gwycraft:black_dyed_plank"
-    }
+    "X": "gwycraft:black_dyed_plank"
   },
   "pattern": [
     "X",

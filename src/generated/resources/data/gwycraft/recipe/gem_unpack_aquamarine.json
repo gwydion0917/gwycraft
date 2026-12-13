@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "gwycraft:compressed_gem_aquamarine"
-    }
+    "gwycraft:compressed_gem_aquamarine"
   ],
   "result": {
     "count": 4,

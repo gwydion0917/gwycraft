@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "minecraft:cyan_wool"
-    },
-    {
-      "item": "minecraft:cyan_wool"
-    },
-    {
-      "item": "minecraft:cyan_wool"
-    },
-    {
-      "item": "minecraft:cyan_wool"
-    },
-    {
-      "item": "minecraft:cyan_wool"
-    },
-    {
-      "item": "minecraft:cyan_wool"
-    },
-    {
-      "item": "minecraft:cyan_wool"
-    },
-    {
-      "item": "minecraft:cyan_wool"
-    }
+    "minecraft:glowstone",
+    "minecraft:cyan_wool",
+    "minecraft:cyan_wool",
+    "minecraft:cyan_wool",
+    "minecraft:cyan_wool",
+    "minecraft:cyan_wool",
+    "minecraft:cyan_wool",
+    "minecraft:cyan_wool",
+    "minecraft:cyan_wool"
   ],
   "result": {
     "count": 8,

@@ -3,11 +3,8 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": {
-    "item": "gwycraft:white_mud_ball"
-  },
+  "ingredient": "gwycraft:white_mud_ball",
   "result": {
-    "count": 1,
     "id": "gwycraft:white_mud_brick"
   }
 }

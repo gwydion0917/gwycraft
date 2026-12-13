@@ -14,7 +14,7 @@ public class GwyGlassBlock extends TransparentBlock {
     }
 
     @Override
-    public boolean skipRendering(BlockState state, BlockState adjacent, Direction dir) {
+    protected boolean skipRendering(BlockState state, BlockState adjacent, Direction dir) {
         // Don't render shared faces between same-type glass blocks
         return adjacent.getBlock() instanceof GwyGlassBlock || super.skipRendering(state, adjacent, dir);
     }

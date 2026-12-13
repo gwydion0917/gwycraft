@@ -2,16 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "X": {
-      "item": "gwycraft:brown_clay_brick"
-    }
+    "X": "gwycraft:brown_clay_brick"
   },
   "pattern": [
     "XX",
     "XX"
   ],
   "result": {
-    "count": 1,
     "id": "gwycraft:brown_dyed_brick"
   }
 }

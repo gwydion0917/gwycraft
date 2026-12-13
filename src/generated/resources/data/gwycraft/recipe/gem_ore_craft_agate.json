@@ -2,36 +2,17 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:lime_dye"
-    },
-    {
-      "item": "minecraft:lime_dye"
-    },
-    {
-      "item": "minecraft:lime_dye"
-    },
-    {
-      "item": "minecraft:lime_dye"
-    },
-    {
-      "item": "minecraft:glowstone_dust"
-    },
-    {
-      "item": "minecraft:glowstone_dust"
-    },
-    {
-      "item": "minecraft:glowstone_dust"
-    },
-    {
-      "item": "minecraft:glowstone_dust"
-    },
-    {
-      "item": "minecraft:diamond"
-    }
+    "minecraft:lime_dye",
+    "minecraft:lime_dye",
+    "minecraft:lime_dye",
+    "minecraft:lime_dye",
+    "minecraft:glowstone_dust",
+    "minecraft:glowstone_dust",
+    "minecraft:glowstone_dust",
+    "minecraft:glowstone_dust",
+    "minecraft:diamond"
   ],
   "result": {
-    "count": 1,
     "id": "gwycraft:ore_gem_agate"
   }
 }

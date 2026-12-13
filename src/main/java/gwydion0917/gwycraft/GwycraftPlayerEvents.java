@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Game-bus player event handlers for GwyCraft 1.21.1 (NeoForge).
+ * Game-bus player event handlers for GwyCraft (NeoForge, Minecraft 26.1.2).
  * Key changes from 1.20.1:
  * - Recipes are wrapped in RecipeHolder; awardRecipes takes Collection<RecipeHolder<?>>
  * - Enchantments.* are ResourceKeys; EnchantmentHelper.enchantItem needs registry access
@@ -30,10 +30,10 @@ public class GwycraftPlayerEvents {
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
-        var rm = player.getServer().getRecipeManager();
+        var rm = player.level().getServer().getRecipeManager();
 
         List<RecipeHolder<?>> gwycraftRecipes = rm.getRecipes().stream()
-                .filter(holder -> holder.id().getNamespace().equals(Gwycraft.MOD_ID))
+                .filter(holder -> holder.id().identifier().getNamespace().equals(Gwycraft.MOD_ID))
                 .collect(Collectors.toList());
 
         if (!gwycraftRecipes.isEmpty()) {

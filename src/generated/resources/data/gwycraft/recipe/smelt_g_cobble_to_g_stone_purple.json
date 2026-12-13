@@ -3,11 +3,8 @@
   "category": "blocks",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": {
-    "item": "gwycraft:purple_glowy_dyed_cobblestone"
-  },
+  "ingredient": "gwycraft:purple_glowy_dyed_cobblestone",
   "result": {
-    "count": 1,
     "id": "gwycraft:purple_glowy_dyed_stone"
   }
 }

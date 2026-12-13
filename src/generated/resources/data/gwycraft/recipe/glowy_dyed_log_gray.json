@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:gray_dyed_log"
-    },
-    {
-      "item": "gwycraft:gray_dyed_log"
-    },
-    {
-      "item": "gwycraft:gray_dyed_log"
-    },
-    {
-      "item": "gwycraft:gray_dyed_log"
-    },
-    {
-      "item": "gwycraft:gray_dyed_log"
-    },
-    {
-      "item": "gwycraft:gray_dyed_log"
-    },
-    {
-      "item": "gwycraft:gray_dyed_log"
-    },
-    {
-      "item": "gwycraft:gray_dyed_log"
-    }
+    "minecraft:glowstone",
+    "gwycraft:gray_dyed_log",
+    "gwycraft:gray_dyed_log",
+    "gwycraft:gray_dyed_log",
+    "gwycraft:gray_dyed_log",
+    "gwycraft:gray_dyed_log",
+    "gwycraft:gray_dyed_log",
+    "gwycraft:gray_dyed_log",
+    "gwycraft:gray_dyed_log"
   ],
   "result": {
     "count": 8,

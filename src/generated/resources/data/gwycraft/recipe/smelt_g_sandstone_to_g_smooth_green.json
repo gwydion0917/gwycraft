@@ -3,11 +3,8 @@
   "category": "blocks",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": {
-    "item": "gwycraft:green_glowy_dyed_sandstone"
-  },
+  "ingredient": "gwycraft:green_glowy_dyed_sandstone",
   "result": {
-    "count": 1,
     "id": "gwycraft:green_glowy_dyed_smooth_sandstone"
   }
 }

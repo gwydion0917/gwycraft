@@ -7,7 +7,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -69,12 +69,12 @@ public class ModWorldGen {
 
     private static ResourceKey<ConfiguredFeature<?, ?>> cfKey(String path) {
         return ResourceKey.create(Registries.CONFIGURED_FEATURE,
-                ResourceLocation.fromNamespaceAndPath(Gwycraft.MOD_ID, path));
+                Identifier.fromNamespaceAndPath(Gwycraft.MOD_ID, path));
     }
 
     private static ResourceKey<PlacedFeature> pfKey(String path) {
         return ResourceKey.create(Registries.PLACED_FEATURE,
-                ResourceLocation.fromNamespaceAndPath(Gwycraft.MOD_ID, path));
+                Identifier.fromNamespaceAndPath(Gwycraft.MOD_ID, path));
     }
 
     // ── Bootstrap methods (called by DatapackBuiltinEntriesProvider) ──────────

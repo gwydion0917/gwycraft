@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:lime_dyed_plank"
-    },
-    {
-      "item": "gwycraft:lime_dyed_plank"
-    },
-    {
-      "item": "gwycraft:lime_dyed_plank"
-    },
-    {
-      "item": "gwycraft:lime_dyed_plank"
-    },
-    {
-      "item": "gwycraft:lime_dyed_plank"
-    },
-    {
-      "item": "gwycraft:lime_dyed_plank"
-    },
-    {
-      "item": "gwycraft:lime_dyed_plank"
-    },
-    {
-      "item": "gwycraft:lime_dyed_plank"
-    }
+    "minecraft:glowstone",
+    "gwycraft:lime_dyed_plank",
+    "gwycraft:lime_dyed_plank",
+    "gwycraft:lime_dyed_plank",
+    "gwycraft:lime_dyed_plank",
+    "gwycraft:lime_dyed_plank",
+    "gwycraft:lime_dyed_plank",
+    "gwycraft:lime_dyed_plank",
+    "gwycraft:lime_dyed_plank"
   ],
   "result": {
     "count": 8,

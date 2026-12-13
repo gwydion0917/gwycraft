@@ -1,8 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "gwycraft:lime_dyed_stone"
-  },
+  "ingredient": "gwycraft:lime_dyed_stone",
   "result": {
     "count": 2,
     "id": "gwycraft:lime_fancy_slab"

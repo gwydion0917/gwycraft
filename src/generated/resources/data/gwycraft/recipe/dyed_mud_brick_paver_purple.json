@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "X": {
-      "item": "gwycraft:purple_dyed_mud_brick"
-    }
+    "X": "gwycraft:purple_dyed_mud_brick"
   },
   "pattern": [
     "XX"

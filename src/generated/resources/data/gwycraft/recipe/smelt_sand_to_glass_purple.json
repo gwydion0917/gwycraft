@@ -3,11 +3,8 @@
   "category": "blocks",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": {
-    "item": "gwycraft:purple_dyed_sand"
-  },
+  "ingredient": "gwycraft:purple_dyed_sand",
   "result": {
-    "count": 1,
     "id": "gwycraft:purple_dyed_glass"
   }
 }

@@ -1,10 +1,7 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "gwycraft:green_dyed_stone"
-  },
+  "ingredient": "gwycraft:green_dyed_stone",
   "result": {
-    "count": 1,
     "id": "gwycraft:green_plain_greek_pillar"
   }
 }

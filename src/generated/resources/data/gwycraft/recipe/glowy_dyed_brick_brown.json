@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:brown_dyed_brick"
-    },
-    {
-      "item": "gwycraft:brown_dyed_brick"
-    },
-    {
-      "item": "gwycraft:brown_dyed_brick"
-    },
-    {
-      "item": "gwycraft:brown_dyed_brick"
-    },
-    {
-      "item": "gwycraft:brown_dyed_brick"
-    },
-    {
-      "item": "gwycraft:brown_dyed_brick"
-    },
-    {
-      "item": "gwycraft:brown_dyed_brick"
-    },
-    {
-      "item": "gwycraft:brown_dyed_brick"
-    }
+    "minecraft:glowstone",
+    "gwycraft:brown_dyed_brick",
+    "gwycraft:brown_dyed_brick",
+    "gwycraft:brown_dyed_brick",
+    "gwycraft:brown_dyed_brick",
+    "gwycraft:brown_dyed_brick",
+    "gwycraft:brown_dyed_brick",
+    "gwycraft:brown_dyed_brick",
+    "gwycraft:brown_dyed_brick"
   ],
   "result": {
     "count": 8,

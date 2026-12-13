@@ -1,10 +1,7 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "gwycraft:orange_dyed_stone"
-  },
+  "ingredient": "gwycraft:orange_dyed_stone",
   "result": {
-    "count": 1,
     "id": "gwycraft:orange_plain_greek_bottom"
   }
 }

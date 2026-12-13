@@ -3,11 +3,8 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": {
-    "item": "gwycraft:blue_clay_ball"
-  },
+  "ingredient": "gwycraft:blue_clay_ball",
   "result": {
-    "count": 1,
     "id": "gwycraft:blue_clay_brick"
   }
 }

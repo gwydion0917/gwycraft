@@ -1,11 +1,11 @@
 plugins {
     id "java"
-    id "net.neoforged.moddev" version "2.0.141"
+    id "net.neoforged.moddev" version "2.0.150"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-version = "1.21.1-1"
+version = "26.1.2-1"
 group = "gwydion0917.gwycraft"
 base.archivesName = "gwycraft"
 
@@ -15,7 +15,7 @@ repositories {
 }
 
 neoForge {
-    version = "21.1.235"
+    version = "26.1.2.130"
 
     runs {
         client {
@@ -27,7 +27,7 @@ neoForge {
             gameDirectory = file("run/server")
         }
         data {
-            data()
+            clientData()
             gameDirectory = file("run")
             programArguments.addAll "--mod", "gwycraft", "--all",
                     "--output", file("src/generated/resources/").absolutePath,
@@ -58,9 +58,9 @@ tasks.withType(ProcessResources).configureEach {
 
 dependencies {
     // JEI — API on compile path, full jar at runtime
-    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.32.0.359"
-    runtimeOnly "mezz.jei:jei-1.21.1-neoforge:19.32.0.359"
+    compileOnly "mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123"
+    runtimeOnly "mezz.jei:jei-26.1.2-neoforge:29.54.0.123"
 
     // Visit https://modrinth.com/mod/jade/versions?l=neoforge to get the latest version
-    implementation "maven.modrinth:jade:15.10.5+neoforge"
+    implementation "maven.modrinth:jade:26.1.12+neoforge"
 }

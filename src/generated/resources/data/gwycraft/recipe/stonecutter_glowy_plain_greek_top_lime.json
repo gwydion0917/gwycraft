@@ -1,10 +1,7 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "gwycraft:lime_glowy_dyed_stone"
-  },
+  "ingredient": "gwycraft:lime_glowy_dyed_stone",
   "result": {
-    "count": 1,
     "id": "gwycraft:lime_glowy_plain_greek_top"
   }
 }

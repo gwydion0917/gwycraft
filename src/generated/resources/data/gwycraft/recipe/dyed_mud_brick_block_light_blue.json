@@ -2,16 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "X": {
-      "item": "gwycraft:light_blue_mud_brick"
-    }
+    "X": "gwycraft:light_blue_mud_brick"
   },
   "pattern": [
     "XX",
     "XX"
   ],
   "result": {
-    "count": 1,
     "id": "gwycraft:light_blue_dyed_mud_brick"
   }
 }

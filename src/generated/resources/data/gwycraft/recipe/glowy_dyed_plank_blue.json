@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:blue_dyed_plank"
-    },
-    {
-      "item": "gwycraft:blue_dyed_plank"
-    },
-    {
-      "item": "gwycraft:blue_dyed_plank"
-    },
-    {
-      "item": "gwycraft:blue_dyed_plank"
-    },
-    {
-      "item": "gwycraft:blue_dyed_plank"
-    },
-    {
-      "item": "gwycraft:blue_dyed_plank"
-    },
-    {
-      "item": "gwycraft:blue_dyed_plank"
-    },
-    {
-      "item": "gwycraft:blue_dyed_plank"
-    }
+    "minecraft:glowstone",
+    "gwycraft:blue_dyed_plank",
+    "gwycraft:blue_dyed_plank",
+    "gwycraft:blue_dyed_plank",
+    "gwycraft:blue_dyed_plank",
+    "gwycraft:blue_dyed_plank",
+    "gwycraft:blue_dyed_plank",
+    "gwycraft:blue_dyed_plank",
+    "gwycraft:blue_dyed_plank"
   ],
   "result": {
     "count": 8,

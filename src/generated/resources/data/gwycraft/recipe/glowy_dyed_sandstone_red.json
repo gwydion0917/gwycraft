@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:red_dyed_sandstone"
-    },
-    {
-      "item": "gwycraft:red_dyed_sandstone"
-    },
-    {
-      "item": "gwycraft:red_dyed_sandstone"
-    },
-    {
-      "item": "gwycraft:red_dyed_sandstone"
-    },
-    {
-      "item": "gwycraft:red_dyed_sandstone"
-    },
-    {
-      "item": "gwycraft:red_dyed_sandstone"
-    },
-    {
-      "item": "gwycraft:red_dyed_sandstone"
-    },
-    {
-      "item": "gwycraft:red_dyed_sandstone"
-    }
+    "minecraft:glowstone",
+    "gwycraft:red_dyed_sandstone",
+    "gwycraft:red_dyed_sandstone",
+    "gwycraft:red_dyed_sandstone",
+    "gwycraft:red_dyed_sandstone",
+    "gwycraft:red_dyed_sandstone",
+    "gwycraft:red_dyed_sandstone",
+    "gwycraft:red_dyed_sandstone",
+    "gwycraft:red_dyed_sandstone"
   ],
   "result": {
     "count": 8,

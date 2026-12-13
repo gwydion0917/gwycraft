@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "minecraft:magenta_wool"
-    },
-    {
-      "item": "minecraft:magenta_wool"
-    },
-    {
-      "item": "minecraft:magenta_wool"
-    },
-    {
-      "item": "minecraft:magenta_wool"
-    },
-    {
-      "item": "minecraft:magenta_wool"
-    },
-    {
-      "item": "minecraft:magenta_wool"
-    },
-    {
-      "item": "minecraft:magenta_wool"
-    },
-    {
-      "item": "minecraft:magenta_wool"
-    }
+    "minecraft:glowstone",
+    "minecraft:magenta_wool",
+    "minecraft:magenta_wool",
+    "minecraft:magenta_wool",
+    "minecraft:magenta_wool",
+    "minecraft:magenta_wool",
+    "minecraft:magenta_wool",
+    "minecraft:magenta_wool",
+    "minecraft:magenta_wool"
   ],
   "result": {
     "count": 8,

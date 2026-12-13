@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:pink_dyed_clay"
-    },
-    {
-      "item": "gwycraft:pink_dyed_clay"
-    },
-    {
-      "item": "gwycraft:pink_dyed_clay"
-    },
-    {
-      "item": "gwycraft:pink_dyed_clay"
-    },
-    {
-      "item": "gwycraft:pink_dyed_clay"
-    },
-    {
-      "item": "gwycraft:pink_dyed_clay"
-    },
-    {
-      "item": "gwycraft:pink_dyed_clay"
-    },
-    {
-      "item": "gwycraft:pink_dyed_clay"
-    }
+    "minecraft:glowstone",
+    "gwycraft:pink_dyed_clay",
+    "gwycraft:pink_dyed_clay",
+    "gwycraft:pink_dyed_clay",
+    "gwycraft:pink_dyed_clay",
+    "gwycraft:pink_dyed_clay",
+    "gwycraft:pink_dyed_clay",
+    "gwycraft:pink_dyed_clay",
+    "gwycraft:pink_dyed_clay"
   ],
   "result": {
     "count": 8,

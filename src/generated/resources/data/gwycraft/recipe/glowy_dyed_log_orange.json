@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:orange_dyed_log"
-    },
-    {
-      "item": "gwycraft:orange_dyed_log"
-    },
-    {
-      "item": "gwycraft:orange_dyed_log"
-    },
-    {
-      "item": "gwycraft:orange_dyed_log"
-    },
-    {
-      "item": "gwycraft:orange_dyed_log"
-    },
-    {
-      "item": "gwycraft:orange_dyed_log"
-    },
-    {
-      "item": "gwycraft:orange_dyed_log"
-    },
-    {
-      "item": "gwycraft:orange_dyed_log"
-    }
+    "minecraft:glowstone",
+    "gwycraft:orange_dyed_log",
+    "gwycraft:orange_dyed_log",
+    "gwycraft:orange_dyed_log",
+    "gwycraft:orange_dyed_log",
+    "gwycraft:orange_dyed_log",
+    "gwycraft:orange_dyed_log",
+    "gwycraft:orange_dyed_log",
+    "gwycraft:orange_dyed_log"
   ],
   "result": {
     "count": 8,

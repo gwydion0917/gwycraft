@@ -20,11 +20,6 @@ public class ItemGemShears extends ShearsItem {
         super(props.component(DataComponents.TOOL, ShearsItem.createToolProperties()));
     }
 
-    @Override
-    public boolean isValidRepairItem(ItemStack toRepair, ItemStack material) {
-        return false;
-    }
-
     /** Called by GwycraftPlayerEvents on craft to add silk touch. */
     public static void enchantOnCraft(ItemStack stack, HolderLookup.Provider registries) {
         Holder<Enchantment> silkTouch = registries

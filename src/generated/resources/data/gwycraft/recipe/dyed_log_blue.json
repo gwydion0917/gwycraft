@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:blue_dye"
-    },
-    {
-      "tag": "minecraft:logs_that_burn"
-    },
-    {
-      "tag": "minecraft:logs_that_burn"
-    },
-    {
-      "tag": "minecraft:logs_that_burn"
-    },
-    {
-      "tag": "minecraft:logs_that_burn"
-    },
-    {
-      "tag": "minecraft:logs_that_burn"
-    },
-    {
-      "tag": "minecraft:logs_that_burn"
-    },
-    {
-      "tag": "minecraft:logs_that_burn"
-    },
-    {
-      "tag": "minecraft:logs_that_burn"
-    }
+    "minecraft:blue_dye",
+    "#minecraft:logs_that_burn",
+    "#minecraft:logs_that_burn",
+    "#minecraft:logs_that_burn",
+    "#minecraft:logs_that_burn",
+    "#minecraft:logs_that_burn",
+    "#minecraft:logs_that_burn",
+    "#minecraft:logs_that_burn",
+    "#minecraft:logs_that_burn"
   ],
   "result": {
     "count": 8,

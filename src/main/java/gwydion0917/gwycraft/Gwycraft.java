@@ -3,6 +3,7 @@ package gwydion0917.gwycraft;
 import gwydion0917.gwycraft.client.ClientSetup;
 import gwydion0917.gwycraft.data.GwycraftDataGen;
 import gwydion0917.gwycraft.enums.EnumGemType;
+import gwydion0917.gwycraft.items.GwyItemTier;
 import gwydion0917.gwycraft.registration.ModBlocks;
 import gwydion0917.gwycraft.registration.ModItems;
 import gwydion0917.gwycraft.worldgen.GemOreBiomeModifier;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Main mod class for GwyCraft 1.21.1 (NeoForge).
+ * Main mod class for GwyCraft (NeoForge, Minecraft 26.1.2).
  * The @Mod constructor now receives the mod event bus and ModContainer directly;
  * FMLJavaModLoadingContext is gone. DistExecutor is deprecated - client-only
  * listeners are gated on FMLEnvironment.dist instead.
@@ -57,8 +58,9 @@ public class Gwycraft {
         GemOreBiomeModifier.MODIFIER_SERIALIZERS.register(modBus);
 
         // Lifecycle hooks on the mod bus
-        modBus.addListener(GwycraftDataGen::gatherData);
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        modBus.addListener(GwyItemTier::removeMaterialRepair);
+        modBus.addListener(GwycraftDataGen::gatherClientData);
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
             ClientSetup.registerModBusListeners(modBus, container);
         }
 

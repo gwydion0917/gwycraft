@@ -9,6 +9,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.redstone.Orientation;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A thin paver block (1/16 height) that breaks if the block below is removed.
@@ -22,31 +24,31 @@ public class GwyPaverBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext ctx) {
+    protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext ctx) {
         return SHAPE;
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext ctx) {
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext ctx) {
         return SHAPE;
     }
 
     @Override
-    public boolean useShapeForLightOcclusion(BlockState state) {
+    protected boolean useShapeForLightOcclusion(BlockState state) {
         return false;
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level world, BlockPos pos,
-                                Block blockIn, BlockPos fromPos, boolean isMoving) {
+    protected void neighborChanged(BlockState state, Level world, BlockPos pos,
+                                   Block blockIn, @Nullable Orientation orientation, boolean movedByPiston) {
         // getMaterial().isSolid() is gone — use isFaceSturdy on the supporting face instead
-        if (!world.isClientSide && !world.getBlockState(pos.below()).isFaceSturdy(world, pos.below(), Direction.UP)) {
+        if (!world.isClientSide() && !world.getBlockState(pos.below()).isFaceSturdy(world, pos.below(), Direction.UP)) {
             world.destroyBlock(pos, true);
         }
     }
 
     @Override
-    public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
+    protected boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
         return world.getBlockState(pos.below()).isFaceSturdy(world, pos.below(), Direction.UP);
     }
 }

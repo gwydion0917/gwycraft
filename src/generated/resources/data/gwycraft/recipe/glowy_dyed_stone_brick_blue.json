@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "X": {
-      "item": "gwycraft:blue_glowy_dyed_stone"
-    }
+    "X": "gwycraft:blue_glowy_dyed_stone"
   },
   "pattern": [
     "XX",

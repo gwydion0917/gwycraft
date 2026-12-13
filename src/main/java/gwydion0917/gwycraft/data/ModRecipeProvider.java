@@ -7,12 +7,16 @@ import gwydion0917.gwycraft.registration.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
@@ -20,23 +24,37 @@ import net.neoforged.neoforge.common.Tags;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Data generator for GwyCraft recipes (1.20.1).
- * Key changes from 1.16.5:
- * - RecipeProvider(DataGenerator) → RecipeProvider(PackOutput)
- * - buildShapelessRecipes() → buildRecipes()
- * - IFinishedRecipe → FinishedRecipe
- * - ShapedRecipeBuilder/ShapelessRecipeBuilder/CookingRecipeBuilder now require
- *   a leading RecipeCategory argument
- * - Tags.Items.COBBLESTONE → Tags.Items.COBBLESTONE (renamed in 1.18)
+ * Data generator for GwyCraft recipes (Minecraft 26.1.2).
+ * 1.21.4+: RecipeProvider is constructed per run with (HolderLookup.Provider, RecipeOutput)
+ * and wrapped by a RecipeProvider.Runner DataProvider; builders are obtained through the
+ * provider's shaped()/shapeless() helpers, tag ingredients through tag(), and recipe ids
+ * are ResourceKey<Recipe<?>>.
  */
 public class ModRecipeProvider extends RecipeProvider {
 
-    public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    protected ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
+    }
+
+    /** DataProvider wrapper - 1.21.4+ splits the provider into a Runner + per-run RecipeProvider. */
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+            super(output, registries);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+            return new ModRecipeProvider(registries, output);
+        }
+
+        @Override
+        public String getName() {
+            return "GwyCraft Recipes";
+        }
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput out) {
+    protected void buildRecipes() {
 
         for (DyeColor c : DyeColor.values()) {
             Item  dye        = dyeFor(c);
@@ -97,208 +115,208 @@ public class ModRecipeProvider extends RecipeProvider {
             String s = c.getName();
 
             // ── Compressed gem block: 4 gems → block, block → 4 gems ───────
-            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, compGem)
+            shaped(RecipeCategory.MISC, compGem)
                     .pattern("XX").pattern("XX").define('X', gemItem)
                     .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                    .save(out, grl("gem_block_" + gem.getName()));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, gemItem, 4)
+                    .save(output, grl("gem_block_" + gem.getName()));
+            shapeless(RecipeCategory.MISC, gemItem, 4)
                     .requires(compGem)
                     .unlockedBy("has_gem_block", has(compGem))
-                    .save(out, grl("gem_unpack_" + gem.getName()));
+                    .save(output, grl("gem_unpack_" + gem.getName()));
 
             // ── Dyed cobblestone (8 vanilla cobble + dye) ──────────────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, cobble, 8)
-                    .requires(dye).requires(Ingredient.of(Tags.Items.COBBLESTONES), 8)
+            shapeless(RecipeCategory.BUILDING_BLOCKS, cobble, 8)
+                    .requires(dye).requires(tag(Tags.Items.COBBLESTONES), 8)
                     .unlockedBy("has_cobble", has(Tags.Items.COBBLESTONES))
-                    .save(out, grl("dyed_cobble_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gCobble, 8)
+                    .save(output, grl("dyed_cobble_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gCobble, 8)
                     .requires(Blocks.GLOWSTONE).requires(cobble, 8)
                     .unlockedBy("has_cobble", has(cobble))
-                    .save(out, grl("glowy_dyed_cobble_" + s));
+                    .save(output, grl("glowy_dyed_cobble_" + s));
 
             // ── Cobblestone wall (2 rows of 3 dyed cobble → 6 walls) ───────
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, cobWall, 6)
+            shaped(RecipeCategory.BUILDING_BLOCKS, cobWall, 6)
                     .pattern("XXX").pattern("XXX").define('X', cobble)
                     .unlockedBy("has_cobble", has(cobble))
-                    .save(out, grl("dyed_cobble_wall_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, gCobWall, 6)
+                    .save(output, grl("dyed_cobble_wall_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, gCobWall, 6)
                     .pattern("XXX").pattern("XXX").define('X', gCobble)
                     .unlockedBy("has_cobble", has(gCobble))
-                    .save(out, grl("glowy_dyed_cobble_wall_" + s));
+                    .save(output, grl("glowy_dyed_cobble_wall_" + s));
 
             // ── Pavers (2 blocks in a row → 3 pavers) ─────────────────────
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, stonePav, 3)
+            shaped(RecipeCategory.BUILDING_BLOCKS, stonePav, 3)
                     .pattern("XX").define('X', stone)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("dyed_stone_paver_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, gStonePav, 3)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("dyed_stone_paver_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, gStonePav, 3)
                     .pattern("XX").define('X', gStone)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("glowy_dyed_stone_paver_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, brickPav, 3)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("glowy_dyed_stone_paver_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, brickPav, 3)
                     .pattern("XX").define('X', brick)
-                    .unlockedBy("has_brick", has(brick)).save(out, grl("dyed_brick_paver_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, gBrickPav, 3)
+                    .unlockedBy("has_brick", has(brick)).save(output, grl("dyed_brick_paver_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, gBrickPav, 3)
                     .pattern("XX").define('X', gBrick)
-                    .unlockedBy("has_g_brick", has(gBrick)).save(out, grl("glowy_dyed_brick_paver_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, sBrPav, 3)
+                    .unlockedBy("has_g_brick", has(gBrick)).save(output, grl("glowy_dyed_brick_paver_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, sBrPav, 3)
                     .pattern("XX").define('X', stoneBr)
-                    .unlockedBy("has_stone_brick", has(stoneBr)).save(out, grl("dyed_stone_brick_paver_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, gSBrPav, 3)
+                    .unlockedBy("has_stone_brick", has(stoneBr)).save(output, grl("dyed_stone_brick_paver_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, gSBrPav, 3)
                     .pattern("XX").define('X', gStoneBr)
-                    .unlockedBy("has_g_stone_brick", has(gStoneBr)).save(out, grl("glowy_dyed_stone_brick_paver_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, mudBrPav, 3)
+                    .unlockedBy("has_g_stone_brick", has(gStoneBr)).save(output, grl("glowy_dyed_stone_brick_paver_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, mudBrPav, 3)
                     .pattern("XX").define('X', mudBrick)
-                    .unlockedBy("has_mud_brick", has(mudBrick)).save(out, grl("dyed_mud_brick_paver_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, gMudBrPav, 3)
+                    .unlockedBy("has_mud_brick", has(mudBrick)).save(output, grl("dyed_mud_brick_paver_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, gMudBrPav, 3)
                     .pattern("XX").define('X', gMudBr)
-                    .unlockedBy("has_g_mud_brick", has(gMudBr)).save(out, grl("glowy_dyed_mud_brick_paver_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, cobPaver, 3)
+                    .unlockedBy("has_g_mud_brick", has(gMudBr)).save(output, grl("glowy_dyed_mud_brick_paver_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, cobPaver, 3)
                     .pattern("XX").define('X', cobble)
-                    .unlockedBy("has_cobble", has(cobble)).save(out, grl("dyed_cobble_paver_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, gCobPav, 3)
+                    .unlockedBy("has_cobble", has(cobble)).save(output, grl("dyed_cobble_paver_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, gCobPav, 3)
                     .pattern("XX").define('X', gCobble)
-                    .unlockedBy("has_g_cobble", has(gCobble)).save(out, grl("glowy_dyed_cobble_paver_" + s));
+                    .unlockedBy("has_g_cobble", has(gCobble)).save(output, grl("glowy_dyed_cobble_paver_" + s));
 
             // ── Dyed log (8 logs + dye → 8 dyed logs) ─────────────────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, log, 8)
-                    .requires(dye).requires(Ingredient.of(ItemTags.LOGS_THAT_BURN), 8)
+            shapeless(RecipeCategory.BUILDING_BLOCKS, log, 8)
+                    .requires(dye).requires(tag(ItemTags.LOGS_THAT_BURN), 8)
                     .unlockedBy("has_log", has(ItemTags.LOGS_THAT_BURN))
-                    .save(out, grl("dyed_log_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gLog, 8)
+                    .save(output, grl("dyed_log_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gLog, 8)
                     .requires(Blocks.GLOWSTONE).requires(log, 8)
                     .unlockedBy("has_log", has(log))
-                    .save(out, grl("glowy_dyed_log_" + s));
+                    .save(output, grl("glowy_dyed_log_" + s));
 
             // ── Log → planks (1 log → 4 planks) ───────────────────────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, plank, 4)
+            shapeless(RecipeCategory.BUILDING_BLOCKS, plank, 4)
                     .requires(log)
                     .unlockedBy("has_log", has(log))
-                    .save(out, grl("dyed_log_to_plank_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gPlank, 4)
+                    .save(output, grl("dyed_log_to_plank_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gPlank, 4)
                     .requires(gLog)
                     .unlockedBy("has_g_log", has(gLog))
-                    .save(out, grl("glowy_dyed_log_to_plank_" + s));
+                    .save(output, grl("glowy_dyed_log_to_plank_" + s));
 
             // ── Dyed plank (8 planks + dye) ────────────────────────────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, plank, 8)
-                    .requires(dye).requires(Ingredient.of(ItemTags.PLANKS), 8)
+            shapeless(RecipeCategory.BUILDING_BLOCKS, plank, 8)
+                    .requires(dye).requires(tag(ItemTags.PLANKS), 8)
                     .unlockedBy("has_planks", has(ItemTags.PLANKS))
-                    .save(out, grl("dyed_plank_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gPlank, 8)
+                    .save(output, grl("dyed_plank_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gPlank, 8)
                     .requires(Blocks.GLOWSTONE).requires(plank, 8)
                     .unlockedBy("has_plank", has(plank))
-                    .save(out, grl("glowy_dyed_plank_" + s));
+                    .save(output, grl("glowy_dyed_plank_" + s));
 
             // ── Dyed sticks (2 dyed planks → 4 sticks) ────────────────────
-            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, dStick, 4)
+            shaped(RecipeCategory.MISC, dStick, 4)
                     .pattern("X").pattern("X").define('X', plank)
-                    .unlockedBy("has_plank", has(plank)).save(out, grl("dyed_sticks_" + s));
+                    .unlockedBy("has_plank", has(plank)).save(output, grl("dyed_sticks_" + s));
 
             // ── Stone brick (2×2 dyed stone → 4 stone brick) ──────────────
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, stoneBr, 4)
+            shaped(RecipeCategory.BUILDING_BLOCKS, stoneBr, 4)
                     .pattern("XX").pattern("XX").define('X', stone)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("dyed_stone_brick_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, gStoneBr, 4)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("dyed_stone_brick_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, gStoneBr, 4)
                     .pattern("XX").pattern("XX").define('X', gStone)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("glowy_dyed_stone_brick_" + s));
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("glowy_dyed_stone_brick_" + s));
 
             // ── Clay ball → clay brick (smelt) → clay block ────────────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, clayBall, 8)
+            shapeless(RecipeCategory.MISC, clayBall, 8)
                     .requires(dye).requires(Items.CLAY_BALL, 8)
                     .unlockedBy("has_clay", has(Items.CLAY_BALL))
-                    .save(out, grl("dyed_clay_ball_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, clay)
+                    .save(output, grl("dyed_clay_ball_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, clay)
                     .pattern("XX").pattern("XX").define('X', clayBall)
-                    .unlockedBy("has_clay_ball", has(clayBall)).save(out, grl("dyed_clay_block_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, brick)
+                    .unlockedBy("has_clay_ball", has(clayBall)).save(output, grl("dyed_clay_block_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, brick)
                     .pattern("XX").pattern("XX").define('X', clayBrick)
-                    .unlockedBy("has_clay_brick", has(clayBrick)).save(out, grl("dyed_brick_block_" + s));
+                    .unlockedBy("has_clay_brick", has(clayBrick)).save(output, grl("dyed_brick_block_" + s));
 
             // ── Mud ball (smelt → mud brick) → mud brick block ─────────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, mudBall, 16)
+            shapeless(RecipeCategory.MISC, mudBall, 16)
                     .requires(dye).requires(Items.WATER_BUCKET).requires(Items.CLAY_BALL)
                     .requires(Ingredient.of(Blocks.DIRT), 6)
                     .unlockedBy("has_dirt", has(Blocks.DIRT))
-                    .save(out, grl("dyed_mud_ball_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, mudBrick)
+                    .save(output, grl("dyed_mud_ball_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, mudBrick)
                     .pattern("XX").pattern("XX").define('X', mudBrickItem)
                     .unlockedBy("has_mud_brick_item", has(mudBrickItem))
-                    .save(out, grl("dyed_mud_brick_block_" + s));
+                    .save(output, grl("dyed_mud_brick_block_" + s));
 
             // ── Glowy clay, brick, mud brick ──────────────────────────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gClay, 8)
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gClay, 8)
                     .requires(Blocks.GLOWSTONE).requires(clay, 8)
                     .unlockedBy("has_clay", has(clay))
-                    .save(out, grl("glowy_dyed_clay_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gBrick, 8)
+                    .save(output, grl("glowy_dyed_clay_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gBrick, 8)
                     .requires(Blocks.GLOWSTONE).requires(brick, 8)
                     .unlockedBy("has_brick", has(brick))
-                    .save(out, grl("glowy_dyed_brick_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gMudBr, 8)
+                    .save(output, grl("glowy_dyed_brick_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gMudBr, 8)
                     .requires(Ingredient.of(Blocks.GLOWSTONE))
                     .requires(mudBrick, 8)
                     .unlockedBy("has_mud_brick", has(mudBrick))
-                    .save(out, grl("glowy_dyed_mud_brick_" + s));
+                    .save(output, grl("glowy_dyed_mud_brick_" + s));
 
             // ── Dyed torch (coal + dyed stick → 4 torches) ────────────────
             Item torchItem = ModItems.TORCH_ITEMS.get(c).get();
-            ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, torchItem, 4)
+            shaped(RecipeCategory.DECORATIONS, torchItem, 4)
                     .pattern("X").pattern("#").define('X', ItemTags.COALS).define('#', dStick)
                     .unlockedBy("has_stick", has(dStick))
-                    .save(out, grl("dyed_torch_" + s));
+                    .save(output, grl("dyed_torch_" + s));
 
             // ── Glowy wool (1 glowstone + 8 wool → 8 glowy wool) ──────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gWool, 8)
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gWool, 8)
                     .requires(Blocks.GLOWSTONE).requires(coloredWoolItem(c), 8)
                     .unlockedBy("has_wool", has(coloredWoolItem(c)))
-                    .save(out, grl("glowy_wool_glowstone_" + s));
+                    .save(output, grl("glowy_wool_glowstone_" + s));
 
             // ── Dyed sand & sandstone ──────────────────────────────────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, sand, 8)
+            shapeless(RecipeCategory.BUILDING_BLOCKS, sand, 8)
                     .requires(dye).requires(Ingredient.of(Blocks.SAND), 8)
                     .unlockedBy("has_sand", has(Blocks.SAND))
-                    .save(out, grl("dyed_sand_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gSand, 8)
+                    .save(output, grl("dyed_sand_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gSand, 8)
                     .requires(Blocks.GLOWSTONE).requires(sand, 8)
                     .unlockedBy("has_sand", has(sand))
-                    .save(out, grl("glowy_dyed_sand_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, sandSt, 8)
+                    .save(output, grl("glowy_dyed_sand_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, sandSt, 8)
                     .requires(dye).requires(Ingredient.of(Blocks.SANDSTONE), 8)
                     .unlockedBy("has_sandstone", has(Blocks.SANDSTONE))
-                    .save(out, grl("dyed_sandstone_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gSandSt, 8)
+                    .save(output, grl("dyed_sandstone_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gSandSt, 8)
                     .requires(Blocks.GLOWSTONE).requires(sandSt, 8)
                     .unlockedBy("has_sandstone", has(sandSt))
-                    .save(out, grl("glowy_dyed_sandstone_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, chisSandSt, 8)
+                    .save(output, grl("glowy_dyed_sandstone_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, chisSandSt, 8)
                     .requires(dye).requires(Ingredient.of(Blocks.CHISELED_SANDSTONE), 8)
                     .unlockedBy("has_chiseled_sandstone", has(Blocks.CHISELED_SANDSTONE))
-                    .save(out, grl("dyed_chiseled_sandstone_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, gChisSandSt, 8)
+                    .save(output, grl("dyed_chiseled_sandstone_" + s));
+            shapeless(RecipeCategory.BUILDING_BLOCKS, gChisSandSt, 8)
                     .requires(Blocks.GLOWSTONE).requires(chisSandSt, 8)
                     .unlockedBy("has_chiseled_sandstone", has(chisSandSt))
-                    .save(out, grl("glowy_dyed_chiseled_sandstone_" + s));
+                    .save(output, grl("glowy_dyed_chiseled_sandstone_" + s));
 
             // ── Dyed bookcase ──────────────────────────────────────────────
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, bookcase)
+            shaped(RecipeCategory.BUILDING_BLOCKS, bookcase)
                     .pattern("###").pattern("XXX").pattern("###")
                     .define('#', plank).define('X', Items.BOOK)
                     .unlockedBy("has_book", has(Items.BOOK))
-                    .save(out, grl("dyed_bookcase_" + s));
-            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, gBookcase)
+                    .save(output, grl("dyed_bookcase_" + s));
+            shaped(RecipeCategory.BUILDING_BLOCKS, gBookcase)
                     .pattern("###").pattern("XXX").pattern("###")
                     .define('#', gPlank).define('X', Items.BOOK)
                     .unlockedBy("has_book", has(Items.BOOK))
-                    .save(out, grl("glowy_dyed_bookcase_" + s));
+                    .save(output, grl("glowy_dyed_bookcase_" + s));
 
             // ── Dyed leaves ────────────────────────────────────────────────
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, leaf, 8)
-                    .requires(dye).requires(Ingredient.of(ItemTags.LEAVES), 8)
+            shapeless(RecipeCategory.DECORATIONS, leaf, 8)
+                    .requires(dye).requires(tag(ItemTags.LEAVES), 8)
                     .unlockedBy("has_leaves", has(ItemTags.LEAVES))
-                    .save(out, grl("dyed_leaf_" + s));
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, gLeaf, 8)
+                    .save(output, grl("dyed_leaf_" + s));
+            shapeless(RecipeCategory.DECORATIONS, gLeaf, 8)
                     .requires(Blocks.GLOWSTONE).requires(leaf, 8)
                     .unlockedBy("has_leaf", has(leaf))
-                    .save(out, grl("glowy_dyed_leaf_" + s));
+                    .save(output, grl("glowy_dyed_leaf_" + s));
 
             // ── Pillar stonecutter (1 dyed_stone → 1 pillar piece) ────────
             Block plainPillarBot   = ModBlocks.PLAIN_PILLAR_BOTTOM.get(c).get();
@@ -353,122 +371,122 @@ public class ModRecipeProvider extends RecipeProvider {
 
             Ingredient stoneIng  = Ingredient.of(stone);
             Ingredient gStoneIng = Ingredient.of(gStone);
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainPillarBot)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainPillar)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_pillar_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainPillarTop)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_pillar_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainGrkBot)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_greek_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainGrkPillar)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_greek_pillar_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainGrkTop)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_greek_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainWidePilBot)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_wide_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainWidePil)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_wide_pillar_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainWidePilTop)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_wide_pillar_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grkPilBot)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_greek_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grkPilTop)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_greek_pillar_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grkWidePilBot)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_greek_wide_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grkWidePilTop)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_greek_wide_pillar_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grk2PilBot)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_greek2_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grk2PilTop)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_greek2_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainPillarBot, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainPillar, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_pillar_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainPillarTop, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainGrkBot, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_greek_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainGrkPillar, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_greek_pillar_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainGrkTop, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_greek_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainWidePilBot, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_wide_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainWidePil, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_wide_pillar_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainWidePilTop, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_wide_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grkPilBot, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_greek_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grkPilTop, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_greek_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grkWidePilBot, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_greek_wide_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grkWidePilTop, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_greek_wide_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grk2PilBot, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_greek2_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grk2PilTop, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_greek2_pillar_top_" + s));
             SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, plainSlab, 2)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_plain_slab_" + s));
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_plain_slab_" + s));
             SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, grkSlab, 2)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_greek_slab_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyBot)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_fancy_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyTop)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_fancy_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyGrkBot)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_fancy_greek_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyGrkTop)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_fancy_greek_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyWideBot)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_fancy_wide_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyWideTop)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_fancy_wide_top_" + s));
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_greek_slab_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyBot, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_fancy_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyTop, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_fancy_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyGrkBot, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_fancy_greek_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyGrkTop, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_fancy_greek_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyWideBot, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_fancy_wide_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancyWideTop, 1)
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_fancy_wide_top_" + s));
             SingleItemRecipeBuilder.stonecutting(stoneIng, RecipeCategory.BUILDING_BLOCKS, fancySlab, 2)
-                    .unlockedBy("has_stone", has(stone)).save(out, grl("stonecutter_fancy_slab_" + s));
+                    .unlockedBy("has_stone", has(stone)).save(output, grl("stonecutter_fancy_slab_" + s));
 
             // ── Glowy pillar stonecutter (1 glowy_dyed_stone → 1 glowy pillar piece) ─
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainPillarBot)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainPillar)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_pillar_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainPillarTop)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_pillar_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainGrkBot)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_greek_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainGrkPillar)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_greek_pillar_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainGrkTop)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_greek_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainWidePilBot)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_wide_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainWidePil)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_wide_pillar_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainWidePilTop)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_wide_pillar_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrkPilBot)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_greek_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrkPilTop)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_greek_pillar_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrkWidePilBot)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_greek_wide_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrkWidePilTop)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_greek_wide_pillar_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrk2PilBot)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_greek2_pillar_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrk2PilTop)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_greek2_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainPillarBot, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainPillar, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_pillar_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainPillarTop, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainGrkBot, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_greek_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainGrkPillar, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_greek_pillar_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainGrkTop, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_greek_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainWidePilBot, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_wide_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainWidePil, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_wide_pillar_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainWidePilTop, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_wide_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrkPilBot, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_greek_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrkPilTop, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_greek_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrkWidePilBot, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_greek_wide_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrkWidePilTop, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_greek_wide_pillar_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrk2PilBot, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_greek2_pillar_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrk2PilTop, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_greek2_pillar_top_" + s));
             SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gPlainSlab, 2)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_plain_slab_" + s));
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_plain_slab_" + s));
             SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gGrkSlab, 2)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_greek_slab_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyBot)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_fancy_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyTop)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_fancy_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyGrkBot)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_fancy_greek_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyGrkTop)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_fancy_greek_top_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyWideBot)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_fancy_wide_bottom_" + s));
-            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyWideTop)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_fancy_wide_top_" + s));
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_greek_slab_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyBot, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_fancy_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyTop, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_fancy_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyGrkBot, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_fancy_greek_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyGrkTop, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_fancy_greek_top_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyWideBot, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_fancy_wide_bottom_" + s));
+            SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancyWideTop, 1)
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_fancy_wide_top_" + s));
             SingleItemRecipeBuilder.stonecutting(gStoneIng, RecipeCategory.BUILDING_BLOCKS, gFancySlab, 2)
-                    .unlockedBy("has_g_stone", has(gStone)).save(out, grl("stonecutter_glowy_fancy_slab_" + s));
+                    .unlockedBy("has_g_stone", has(gStone)).save(output, grl("stonecutter_glowy_fancy_slab_" + s));
 
             // ── Smelting ───────────────────────────────────────────────────
-            SimpleCookingRecipeBuilder.smelting(Ingredient.of(cobble), RecipeCategory.BUILDING_BLOCKS, stone, 0.1F, 200)
-                    .unlockedBy("has_cobble", has(cobble)).save(out, grl("smelt_cobble_to_stone_" + s));
-            SimpleCookingRecipeBuilder.smelting(Ingredient.of(gCobble), RecipeCategory.BUILDING_BLOCKS, gStone, 0.1F, 200)
-                    .unlockedBy("has_g_cobble", has(gCobble)).save(out, grl("smelt_g_cobble_to_g_stone_" + s));
-            SimpleCookingRecipeBuilder.smelting(Ingredient.of(clayBall), RecipeCategory.MISC, clayBrick, 0.1F, 200)
-                    .unlockedBy("has_clay_ball", has(clayBall)).save(out, grl("smelt_clay_ball_to_brick_" + s));
-            SimpleCookingRecipeBuilder.smelting(Ingredient.of(mudBall), RecipeCategory.MISC, mudBrickItem, 0.1F, 200)
-                    .unlockedBy("has_mud_ball", has(mudBall)).save(out, grl("smelt_mud_ball_to_mud_brick_" + s));
-            SimpleCookingRecipeBuilder.smelting(Ingredient.of(sand), RecipeCategory.BUILDING_BLOCKS, glass, 0.1F, 200)
-                    .unlockedBy("has_sand", has(sand)).save(out, grl("smelt_sand_to_glass_" + s));
-            SimpleCookingRecipeBuilder.smelting(Ingredient.of(gSand), RecipeCategory.BUILDING_BLOCKS, gGlass, 0.1F, 200)
-                    .unlockedBy("has_g_sand", has(gSand)).save(out, grl("smelt_g_sand_to_g_glass_" + s));
-            SimpleCookingRecipeBuilder.smelting(Ingredient.of(sandSt), RecipeCategory.BUILDING_BLOCKS, smSandSt, 0.1F, 200)
-                    .unlockedBy("has_sandstone", has(sandSt)).save(out, grl("smelt_sandstone_to_smooth_" + s));
-            SimpleCookingRecipeBuilder.smelting(Ingredient.of(gSandSt), RecipeCategory.BUILDING_BLOCKS, gSmSandSt, 0.1F, 200)
-                    .unlockedBy("has_g_sandstone", has(gSandSt)).save(out, grl("smelt_g_sandstone_to_g_smooth_" + s));
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(cobble), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, stone, 0.1F, 200)
+                    .unlockedBy("has_cobble", has(cobble)).save(output, grl("smelt_cobble_to_stone_" + s));
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(gCobble), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, gStone, 0.1F, 200)
+                    .unlockedBy("has_g_cobble", has(gCobble)).save(output, grl("smelt_g_cobble_to_g_stone_" + s));
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(clayBall), RecipeCategory.MISC, CookingBookCategory.MISC, clayBrick, 0.1F, 200)
+                    .unlockedBy("has_clay_ball", has(clayBall)).save(output, grl("smelt_clay_ball_to_brick_" + s));
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(mudBall), RecipeCategory.MISC, CookingBookCategory.MISC, mudBrickItem, 0.1F, 200)
+                    .unlockedBy("has_mud_ball", has(mudBall)).save(output, grl("smelt_mud_ball_to_mud_brick_" + s));
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(sand), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, glass, 0.1F, 200)
+                    .unlockedBy("has_sand", has(sand)).save(output, grl("smelt_sand_to_glass_" + s));
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(gSand), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, gGlass, 0.1F, 200)
+                    .unlockedBy("has_g_sand", has(gSand)).save(output, grl("smelt_g_sand_to_g_glass_" + s));
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(sandSt), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, smSandSt, 0.1F, 200)
+                    .unlockedBy("has_sandstone", has(sandSt)).save(output, grl("smelt_sandstone_to_smooth_" + s));
+            SimpleCookingRecipeBuilder.smelting(Ingredient.of(gSandSt), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, gSmSandSt, 0.1F, 200)
+                    .unlockedBy("has_g_sandstone", has(gSandSt)).save(output, grl("smelt_g_sandstone_to_g_smooth_" + s));
         }
 
         // ── Per-gem: gem-to-dye and ore crafting ──────────────────────────────
@@ -477,76 +495,76 @@ public class ModRecipeProvider extends RecipeProvider {
             Block oreBlock = ModBlocks.GEM_ORE.get(gem).get();
             DyeColor matchColor = DyeColor.values()[gem.getIndex() % DyeColor.values().length];
             Item matchDye = dyeFor(matchColor);
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, matchDye, 4)
+            shapeless(RecipeCategory.MISC, matchDye, 4)
                     .requires(gemItem).requires(Items.GUNPOWDER).requires(Items.GLASS_BOTTLE)
                     .unlockedBy("has_gem", has(gemItem))
-                    .save(out, grl("gem_to_dye_" + gem.getName()));
+                    .save(output, grl("gem_to_dye_" + gem.getName()));
 
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, oreBlock)
+            shapeless(RecipeCategory.MISC, oreBlock)
                     .requires(matchDye, 4).requires(Items.GLOWSTONE_DUST, 4).requires(Items.DIAMOND)
                     .unlockedBy("has_gem", has(gemItem))
-                    .save(out, grl("gem_ore_craft_" + gem.getName()));
+                    .save(output, grl("gem_ore_craft_" + gem.getName()));
         }
 
         // ── Gem tools ─────────────────────────────────────────────────────────
-        Ingredient gemAny = Ingredient.of(ModTags.Items.GEMS);
-        Ingredient stick  = Ingredient.of(Tags.Items.RODS_WOODEN);
+        Ingredient gemAny = tag(ModTags.Items.GEMS);
+        Ingredient stick  = tag(Tags.Items.RODS_WOODEN);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.GEM_SHEARS.get())
+        shaped(RecipeCategory.TOOLS, ModItems.GEM_SHEARS.get())
                 .pattern(" X").pattern("X ").define('X', gemAny)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_shears"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.GEM_HATCHET.get())
+                .save(output, grl("gem_shears"));
+        shaped(RecipeCategory.TOOLS, ModItems.GEM_HATCHET.get())
                 .pattern("XX ").pattern("XY ").pattern(" Y ")
                 .define('X', gemAny).define('Y', stick)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_hatchet_left"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.GEM_HATCHET.get())
+                .save(output, grl("gem_hatchet_left"));
+        shaped(RecipeCategory.TOOLS, ModItems.GEM_HATCHET.get())
                 .pattern(" XX").pattern(" YX").pattern(" Y ")
                 .define('X', gemAny).define('Y', stick)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_hatchet_right"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.GEM_HOE.get())
+                .save(output, grl("gem_hatchet_right"));
+        shaped(RecipeCategory.TOOLS, ModItems.GEM_HOE.get())
                 .pattern("XX ").pattern(" Y ").pattern(" Y ")
                 .define('X', gemAny).define('Y', stick)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_hoe_left"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.GEM_HOE.get())
+                .save(output, grl("gem_hoe_left"));
+        shaped(RecipeCategory.TOOLS, ModItems.GEM_HOE.get())
                 .pattern(" XX").pattern(" Y ").pattern(" Y ")
                 .define('X', gemAny).define('Y', stick)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_hoe_right"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.GEM_PICKAXE.get())
+                .save(output, grl("gem_hoe_right"));
+        shaped(RecipeCategory.TOOLS, ModItems.GEM_PICKAXE.get())
                 .pattern("XXX").pattern(" Y ").pattern(" Y ")
                 .define('X', gemAny).define('Y', stick)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_pickaxe"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.GEM_SHOVEL.get())
+                .save(output, grl("gem_pickaxe"));
+        shaped(RecipeCategory.TOOLS, ModItems.GEM_SHOVEL.get())
                 .pattern(" X ").pattern(" Y ").pattern(" Y ")
                 .define('X', gemAny).define('Y', stick)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_shovel"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.GEM_SWORD.get())
+                .save(output, grl("gem_shovel"));
+        shaped(RecipeCategory.COMBAT, ModItems.GEM_SWORD.get())
                 .pattern("X  ").pattern("X  ").pattern("Y  ")
                 .define('X', gemAny).define('Y', stick)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_sword_left"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.GEM_SWORD.get())
+                .save(output, grl("gem_sword_left"));
+        shaped(RecipeCategory.COMBAT, ModItems.GEM_SWORD.get())
                 .pattern(" X ").pattern(" X ").pattern(" Y ")
                 .define('X', gemAny).define('Y', stick)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_sword_center"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.GEM_SWORD.get())
+                .save(output, grl("gem_sword_center"));
+        shaped(RecipeCategory.COMBAT, ModItems.GEM_SWORD.get())
                 .pattern("  X").pattern("  X").pattern("  Y")
                 .define('X', gemAny).define('Y', stick)
                 .unlockedBy("has_gem", has(ModTags.Items.GEMS))
-                .save(out, grl("gem_sword_right"));
+                .save(output, grl("gem_sword_right"));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private static ResourceLocation grl(String path) {
-        return ResourceLocation.fromNamespaceAndPath(Gwycraft.MOD_ID, path);
+    private static ResourceKey<Recipe<?>> grl(String path) {
+        return ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Gwycraft.MOD_ID, path));
     }
 
     private static Item dyeFor(DyeColor c) {

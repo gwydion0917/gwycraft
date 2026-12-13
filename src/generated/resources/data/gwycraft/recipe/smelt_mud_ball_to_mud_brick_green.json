@@ -3,11 +3,8 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": {
-    "item": "gwycraft:green_mud_ball"
-  },
+  "ingredient": "gwycraft:green_mud_ball",
   "result": {
-    "count": 1,
     "id": "gwycraft:green_mud_brick"
   }
 }

@@ -2,33 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:glowstone"
-    },
-    {
-      "item": "gwycraft:cyan_dyed_sand"
-    },
-    {
-      "item": "gwycraft:cyan_dyed_sand"
-    },
-    {
-      "item": "gwycraft:cyan_dyed_sand"
-    },
-    {
-      "item": "gwycraft:cyan_dyed_sand"
-    },
-    {
-      "item": "gwycraft:cyan_dyed_sand"
-    },
-    {
-      "item": "gwycraft:cyan_dyed_sand"
-    },
-    {
-      "item": "gwycraft:cyan_dyed_sand"
-    },
-    {
-      "item": "gwycraft:cyan_dyed_sand"
-    }
+    "minecraft:glowstone",
+    "gwycraft:cyan_dyed_sand",
+    "gwycraft:cyan_dyed_sand",
+    "gwycraft:cyan_dyed_sand",
+    "gwycraft:cyan_dyed_sand",
+    "gwycraft:cyan_dyed_sand",
+    "gwycraft:cyan_dyed_sand",
+    "gwycraft:cyan_dyed_sand",
+    "gwycraft:cyan_dyed_sand"
   ],
   "result": {
     "count": 8,

@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "gwycraft:compressed_gem_onyx"
-    }
+    "gwycraft:compressed_gem_onyx"
   ],
   "result": {
     "count": 4,
