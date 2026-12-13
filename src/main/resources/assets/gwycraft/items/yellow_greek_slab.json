@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/yellow_greek_slab",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -75715
+      }
+    ]
+  }
+}

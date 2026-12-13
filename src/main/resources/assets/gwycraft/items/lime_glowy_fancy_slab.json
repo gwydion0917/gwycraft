@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/lime_glowy_fancy_slab",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -8337633
+      }
+    ]
+  }
+}

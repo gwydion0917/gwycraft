@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/red_glowy_greek2_pillar_top",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -5231066
+      }
+    ]
+  }
+}

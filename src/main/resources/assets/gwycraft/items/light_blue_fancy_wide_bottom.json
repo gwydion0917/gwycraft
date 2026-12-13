@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/light_blue_fancy_wide_bottom",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -12930086
+      }
+    ]
+  }
+}

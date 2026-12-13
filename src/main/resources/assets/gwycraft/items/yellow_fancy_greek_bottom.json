@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/yellow_fancy_greek_bottom",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -75715
+      }
+    ]
+  }
+}

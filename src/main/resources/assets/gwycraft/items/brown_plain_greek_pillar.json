@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/brown_plain_greek_pillar",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -8170446
+      }
+    ]
+  }
+}

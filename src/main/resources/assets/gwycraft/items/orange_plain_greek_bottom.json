@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/orange_plain_greek_bottom",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -425955
+      }
+    ]
+  }
+}

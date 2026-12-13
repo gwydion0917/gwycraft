@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/gray_glowy_plain_wide_pillar_bottom",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -12103854
+      }
+    ]
+  }
+}

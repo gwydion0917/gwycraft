@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/white_plain_slab",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -393218
+      }
+    ]
+  }
+}

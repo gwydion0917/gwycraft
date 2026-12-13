@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/magenta_greek_pillar_bottom",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -3715395
+      }
+    ]
+  }
+}

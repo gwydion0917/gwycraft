@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gwycraft:item/black_plain_pillar",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -14869215
+      }
+    ]
+  }
+}
